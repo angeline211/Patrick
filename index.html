@@ -2,1190 +2,477 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>WhatsFriends - Find Your Match</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>WhatsApp Group Invitation</title>
+    <!-- Menggunakan Font Premium: Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💬</text></svg>">
     <style>
         :root {
-            --primary: #10B981;
-            --primary-dark: #059669;
-            --secondary: #0EA5E9;
-            --accent: #F59E0B;
-            --danger: #EF4444;
-            --success: #22C55E;
-            --dark: #0F172A;
-            --dark-light: #1E293B;
-            --darker: #020617;
-            --glass: rgba(30, 41, 59, 0.85);
-            --border: rgba(255, 255, 255, 0.08);
-            --text: #F1F5F9;
-            --text-muted: #94A3B8;
-            --online: #22C55E;
-            --card-bg: #1E293B;
+            --wa-green-dark: #008069;
+            --wa-green-light: #25D366;
+            --glass-bg: rgba(20, 20, 20, 0.65);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --text-primary: #ffffff;
+            --text-secondary: rgba(255, 255, 255, 0.75);
+            --accent-glow: rgba(37, 211, 102, 0.4);
         }
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            -webkit-tap-highlight-color: transparent;
+        *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+        
+        body{
+            font-family:'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background:#000;
+            overflow:hidden;
+            height:100vh;
+            color:var(--text-primary);
+            position:relative;
+            -webkit-user-select:none;
+            -moz-user-select:none;
+            -ms-user-select:none;
+            user-select:none;
         }
 
-        body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            background: var(--darker);
-            color: var(--text);
-            min-height: 100vh;
-            overflow-x: hidden;
+        /* Video Background dengan Overlay Gradient Lebih Halus */
+        .bg-video{
+            position:absolute;
+            top:50%;left:50%;
+            min-width:100%;min-height:100%;
+            width:auto;height:auto;
+            transform:translate(-50%,-50%);
+            z-index:-2;
+            object-fit:cover;
+            pointer-events:none;
         }
-
-        /* Background Effects */
-        .bg-effects {
-            position: fixed;
-            inset: 0;
-            pointer-events: none;
-            z-index: 0;
-        }
-
-        .bg-effects::before {
-            content: '';
+        
+        .video-overlay {
             position: absolute;
-            inset: 0;
-            background: 
-                radial-gradient(ellipse 80% 50% at 20% 40%, rgba(16, 185, 129, 0.15) 0%, transparent 50%),
-                radial-gradient(ellipse 60% 40% at 80% 60%, rgba(14, 165, 233, 0.12) 0%, transparent 50%),
-                radial-gradient(ellipse 50% 30% at 50% 90%, rgba(245, 158, 11, 0.08) 0%, transparent 50%);
-            animation: bgShift 20s ease-in-out infinite;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.3), rgba(0,0,0,0.8));
+            z-index: -1;
         }
 
-        @keyframes bgShift {
-            0%, 100% { opacity: 1; transform: scale(1); }
-            50% { opacity: 0.8; transform: scale(1.05); }
+        /* Glassmorphism Container */
+        .blur-content{
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            height:100vh;
+            display:flex;
+            flex-direction:column;
+            border: 1px solid var(--glass-border);
+            user-select:none;
         }
 
-        /* Noise Texture */
-        .noise {
-            position: fixed;
-            inset: 0;
-            pointer-events: none;
-            z-index: 1;
-            opacity: 0.03;
-            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+        /* Premium Header */
+        .whatsapp-header{
+            display:flex;
+            align-items:center;
+            padding: 16px 20px;
+            background: rgba(7, 94, 84, 0.3); /* Semi-transparent WA Green */
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--glass-border);
+            position:relative;
+            z-index:10;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
         }
 
-        /* Main Layout */
-        .app-container {
-            display: grid;
-            grid-template-columns: 300px 1fr 340px;
-            min-height: 100vh;
+        .back-button{
+            font-size:20px;
+            cursor:pointer;
+            margin-right:18px;
+            width:32px; height:32px;
+            display:flex; align-items:center; justify-content:center;
+            border-radius:50%;
+            transition: background 0.2s;
+        }
+        .back-button:active{background: rgba(255,255,255,0.1);}
+
+        .header-text h1{
+            font-size:20px;
+            font-weight:600;
+            letter-spacing: -0.5px;
+        }
+        .header-text p{
+            font-size:13px;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        /* Main Content Layout */
+        .main-content{
+            flex:1;
+            display:flex;
+            flex-direction:column;
+            justify-content:space-between;
+            padding: 30px 24px 24px;
+            align-items:center;
+            text-align:center;
+            overflow-y: auto;
+        }
+
+        /* Animations */
+        .profile-container,.members-info,.notification,.join-button{
+            opacity:0;
+            transform:translateY(25px);
+            transition:all 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        /* Profile Area */
+        .profile-img-container {
+            position: relative;
+            margin-bottom: 16px;
+            display: inline-block;
+        }
+
+        .profile-img{
+            background: linear-gradient(135deg, #128c7e, #075e54);
+            width:100px; height:100px;
+            border-radius:50%;
+            margin:0 auto;
+            display:flex; align-items:center; justify-content:center;
+            font-size:42px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3), 0 0 0 4px rgba(255,255,255,0.05);
             position: relative;
             z-index: 2;
         }
 
-        /* Header */
-        .header {
-            grid-column: 1 / -1;
-            background: linear-gradient(180deg, var(--darker) 0%, transparent 100%);
-            padding: 15px 25px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            position: sticky;
-            top: 0;
-            z-index: 100;
+        /* Lingkaran berputar di belakang avatar untuk efek premium */
+        .profile-img-container::after {
+            content: '';
+            position: absolute;
+            top: -5px; left: -5px; right: -5px; bottom: -5px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, var(--wa-green-light), var(--wa-green-dark));
+            z-index: 1;
+            animation: spin 4s linear infinite;
+            filter: blur(8px);
+            opacity: 0.6;
         }
 
-        .logo {
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        .group-name{font-size:24px;font-weight:700;margin-bottom:6px;text-shadow: 0 2px 4px rgba(0,0,0,0.3);}
+        .group-info{font-size:14px;color: var(--text-secondary);margin-bottom:28px;font-weight:500;}
+
+        /* Stats Cards */
+        .members-info{
+            display:flex;
+            justify-content:space-around;
+            width:100%;
+            max-width:420px;
+            background: rgba(255,255,255,0.05);
+            padding: 16px;
+            border-radius: 20px;
+            border: 1px solid var(--glass-border);
+            margin: 10px 0 30px;
+        }
+
+        .member-count,.active-members{
+            text-align:center;
+            cursor:pointer;
+            position:relative;
+            flex:1;
+            transition: transform 0.2s;
+        }
+        .member-count:active, .active-members:active { transform: scale(0.95); }
+
+        .count{font-size:28px;font-weight:700;margin:6px 0;letter-spacing: -1px;}
+        .label{font-size:12px;color: var(--text-secondary);text-transform: uppercase;letter-spacing: 1px;font-weight:600;}
+        
+        .online-indicator{
+            display:flex;align-items:center;justify-content:center;
+            font-size:13px;margin-top:4px;color: var(--wa-green-light);font-weight:600;
+        }
+        .dot{
+            width:8px;height:8px;
+            background:var(--wa-green-light);
+            border-radius:50%;
+            margin-right:6px;
+            box-shadow: 0 0 10px var(--wa-green-light);
+            animation:pulse 2s infinite;
+        }
+        @keyframes pulse{0%{opacity:1; transform: scale(1);}50%{opacity:0.5; transform: scale(0.8);}100%{opacity:1; transform: scale(1);}}
+
+        /* Notification Box */
+        .notification{
+            background: rgba(0,0,0,0.3);
+            border: 1px solid var(--glass-border);
+            padding: 16px;
+            border-radius: 16px;
+            font-size:13px;
+            margin: 0 auto 25px;
+            line-height:1.6;
+            width:100%;
+            max-width:420px;
+            color: var(--text-secondary);
             display: flex;
-            align-items: center;
+            align-items: flex-start;
             gap: 12px;
-            font-weight: 800;
-            font-size: 22px;
         }
+        .notification i { color: var(--wa-green-light); margin-top: 2px; }
 
-        .logo-icon {
-            width: 40px;
-            height: 40px;
-            background: linear-gradient(135deg, var(--primary), var(--secondary));
-            border-radius: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 20px;
-            color: white;
-            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
-        }
-
-        .logo-text span {
-            background: linear-gradient(135deg, var(--primary), var(--secondary));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-
-        .header-actions {
-            display: flex;
-            gap: 12px;
-        }
-
-        .header-btn {
-            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
-            color: white;
-            border: none;
-            padding: 10px 24px;
-            border-radius: 25px;
-            font-weight: 700;
-            font-size: 13px;
-            cursor: pointer;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            font-family: inherit;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .header-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.4);
-        }
-
-        /* Left Sidebar - User List */
-        .sidebar-left {
-            background: var(--dark);
-            border-right: 1px solid var(--border);
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
-        }
-
-        .sidebar-header {
-            padding: 15px;
-            border-bottom: 1px solid var(--border);
-        }
-
-        .sidebar-title {
-            font-size: 11px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 1.5px;
-            color: var(--text-muted);
-            margin-bottom: 12px;
-        }
-
-        .search-box {
-            display: flex;
-            align-items: center;
-            background: var(--dark-light);
-            border-radius: 12px;
-            padding: 12px 16px;
-            gap: 10px;
-            border: 1px solid var(--border);
+        /* Premium Button */
+        .join-button{
+            background: linear-gradient(135deg, var(--wa-green-light) 0%, #128c7e 100%);
+            color:#fff;
+            border:none;
+            padding: 18px 32px;
+            font-size:18px;
+            border-radius: 50px;
+            cursor:pointer;
+            display:flex;align-items:center;justify-content:center;
+            gap:12px;margin:0 auto 0;
+            width:100%;max-width:420px;
+            font-weight:600;
+            box-shadow: 0 10px 30px -5px var(--accent-glow);
             transition: all 0.3s ease;
-        }
-
-        .search-box:focus-within {
-            border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
-        }
-
-        .search-box i {
-            color: var(--text-muted);
-        }
-
-        .search-box input {
-            background: none;
-            border: none;
-            color: var(--text);
-            font-family: inherit;
-            font-size: 14px;
-            width: 100%;
-            outline: none;
-        }
-
-        .search-box input::placeholder {
-            color: var(--text-muted);
-        }
-
-        .user-list {
-            flex: 1;
-            overflow-y: auto;
-            padding: 10px;
-        }
-
-        .user-item {
-            display: flex;
-            align-items: center;
-            padding: 12px;
-            gap: 14px;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            border-radius: 14px;
-            margin-bottom: 4px;
             position: relative;
             overflow: hidden;
-        }
-
-        .user-item::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background: linear-gradient(135deg, var(--primary), var(--secondary));
-            opacity: 0;
-            transition: opacity 0.3s ease;
-        }
-
-        .user-item:hover::before {
-            opacity: 0.08;
-        }
-
-        .user-item.active {
-            background: rgba(16, 185, 129, 0.12);
-        }
-
-        .user-item.active::after {
-            content: '';
-            position: absolute;
-            left: 0;
-            top: 50%;
-            transform: translateY(-50%);
-            width: 4px;
-            height: 60%;
-            background: var(--primary);
-            border-radius: 0 4px 4px 0;
-        }
-
-        .user-avatar {
-            position: relative;
-            width: 52px;
-            height: 52px;
-            flex-shrink: 0;
-        }
-
-        .user-avatar img {
-            width: 100%;
-            height: 100%;
-            border-radius: 50%;
-            object-fit: cover;
-            border: 2px solid var(--dark-light);
-            transition: border-color 0.3s ease;
-        }
-
-        .user-item:hover .user-avatar img {
-            border-color: var(--primary);
-        }
-
-        .online-indicator {
-            position: absolute;
-            bottom: 2px;
-            right: 2px;
-            width: 14px;
-            height: 14px;
-            background: var(--online);
-            border-radius: 50%;
-            border: 3px solid var(--dark);
-            animation: pulse 2s infinite;
-        }
-
-        @keyframes pulse {
-            0%, 100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.4); }
-            50% { box-shadow: 0 0 0 4px rgba(34, 197, 94, 0); }
-        }
-
-        .user-info {
-            flex: 1;
-            min-width: 0;
-        }
-
-        .user-name {
-            font-weight: 700;
-            font-size: 14px;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .user-age {
-            font-weight: 500;
-            color: var(--text-muted);
-            font-size: 13px;
-        }
-
-        .user-bio {
-            font-size: 12px;
-            color: var(--text-muted);
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            margin-top: 3px;
-        }
-
-        .user-meta {
-            display: flex;
-            flex-direction: column;
-            align-items: flex-end;
-            gap: 4px;
-        }
-
-        .distance {
-            font-size: 11px;
-            color: var(--primary);
-            display: flex;
-            align-items: center;
-            gap: 4px;
-            font-weight: 600;
-        }
-
-        .new-badge {
-            background: var(--accent);
-            color: var(--darker);
-            padding: 2px 8px;
-            border-radius: 10px;
-            font-size: 9px;
-            font-weight: 800;
             text-transform: uppercase;
             letter-spacing: 0.5px;
         }
+        
+        .join-button:hover { transform: translateY(-2px); box-shadow: 0 15px 35px -5px var(--accent-glow); }
+        .join-button:active { transform: translateY(1px); box-shadow: 0 5px 15px -5px var(--accent-glow); }
+        .join-button:disabled {opacity:0.8;cursor:not-allowed; filter: grayscale(0.5);}
+        
+        .join-button i {font-size:24px; }
 
-        /* Middle Content - Registration Area */
-        .main-content {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 30px;
-            position: relative;
-            overflow: hidden;
+        .security-notice{
+            text-align:center;
+            font-size:12px;
+            opacity:0.6;
+            margin:16px 0 10px;
+            display:flex; align-items:center; justify-content:center; gap:6px;
         }
 
-        .glow-orb {
-            position: absolute;
-            width: 400px;
-            height: 400px;
-            border-radius: 50%;
-            filter: blur(80px);
-            opacity: 0.4;
+        .footer{
+            text-align:center;
+            font-size:11px;
+            padding:16px 20px 24px;
+            color: rgba(255,255,255,0.5);
+            background: rgba(0,0,0,0.2);
+            line-height:1.6;
+            border-top: 1px solid var(--glass-border);
+        }
+
+        /* Popup Styling */
+        .message-popup{
+            position:absolute;
+            background: rgba(30,30,30,0.95);
+            color:#fff;
+            padding:10px 14px;
+            border-radius:10px;
+            font-size:12px;
+            white-space:nowrap;
+            bottom:110%;
+            left:50%;
+            transform:translateX(-50%) translateY(10px);
+            opacity:0;
+            transition:all .3s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+            z-index:10;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            border: 1px solid var(--glass-border);
             pointer-events: none;
-            animation: orbFloat 8s ease-in-out infinite;
-        }
-
-        .glow-orb-1 {
-            background: var(--primary);
-            top: 20%;
-            left: 10%;
-        }
-
-        .glow-orb-2 {
-            background: var(--secondary);
-            bottom: 20%;
-            right: 10%;
-            animation-delay: -4s;
-        }
-
-        @keyframes orbFloat {
-            0%, 100% { transform: translate(0, 0) scale(1); }
-            33% { transform: translate(30px, -20px) scale(1.1); }
-            66% { transform: translate(-20px, 20px) scale(0.9); }
-        }
-
-        .promo-card {
-            background: linear-gradient(135deg, var(--card-bg) 0%, rgba(30, 41, 59, 0.7) 100%);
-            backdrop-filter: blur(20px);
-            border-radius: 28px;
-            padding: 45px;
-            max-width: 520px;
-            text-align: center;
-            border: 1px solid var(--border);
-            box-shadow: 
-                0 25px 80px rgba(0, 0, 0, 0.5),
-                inset 0 1px 0 rgba(255, 255, 255, 0.05);
-            position: relative;
-            z-index: 1;
-            animation: cardEntrance 0.8s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-
-        @keyframes cardEntrance {
-            from {
-                opacity: 0;
-                transform: translateY(30px) scale(0.95);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0) scale(1);
-            }
-        }
-
-        .promo-badge {
-            position: absolute;
-            top: -14px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: linear-gradient(135deg, var(--accent), #D97706);
-            color: var(--darker);
-            padding: 8px 24px;
-            border-radius: 20px;
-            font-size: 11px;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 1.5px;
-            box-shadow: 0 4px 20px rgba(245, 158, 11, 0.4);
-        }
-
-        .promo-icon {
-            width: 90px;
-            height: 90px;
-            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
-            border-radius: 28px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin: 0 auto 28px;
-            font-size: 40px;
-            color: white;
-            box-shadow: 
-                0 15px 40px rgba(16, 185, 129, 0.35),
-                inset 0 2px 0 rgba(255, 255, 255, 0.2);
-            transform: rotate(-5deg);
-            transition: transform 0.3s ease;
-        }
-
-        .promo-card:hover .promo-icon {
-            transform: rotate(0deg) scale(1.05);
-        }
-
-        .promo-title {
-            font-size: 24px;
-            font-weight: 800;
-            margin-bottom: 16px;
-            line-height: 1.35;
-            color: var(--text);
-        }
-
-        .promo-title span {
-            background: linear-gradient(135deg, var(--primary), var(--secondary));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-
-        .promo-text {
-            color: var(--text-muted);
-            font-size: 15px;
-            line-height: 1.7;
-            margin-bottom: 32px;
-        }
-
-        .question-box {
-            background: rgba(255, 255, 255, 0.03);
-            border-radius: 20px;
-            padding: 28px;
-            margin-bottom: 28px;
-            border: 1px solid var(--border);
-        }
-
-        .question {
-            font-size: 18px;
-            font-weight: 700;
-            margin-bottom: 24px;
-            color: var(--text);
-        }
-
-        .btn-group {
-            display: flex;
-            gap: 16px;
-            justify-content: center;
-        }
-
-        .btn {
-            padding: 16px 48px;
-            border-radius: 16px;
-            font-weight: 800;
-            font-size: 15px;
-            cursor: pointer;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            border: 2px solid transparent;
-            font-family: inherit;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .btn::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background: linear-gradient(135deg, rgba(255,255,255,0.1), transparent);
-            opacity: 0;
-            transition: opacity 0.3s ease;
-        }
-
-        .btn:hover::before {
-            opacity: 1;
-        }
-
-        .btn-no {
-            background: rgba(239, 68, 68, 0.15);
-            color: var(--danger);
-            border-color: var(--danger);
-        }
-
-        .btn-no:hover {
-            background: var(--danger);
-            color: white;
-            transform: translateY(-3px);
-            box-shadow: 0 10px 30px rgba(239, 68, 68, 0.3);
-        }
-
-        .btn-yes {
-            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
-            color: white;
-            border-color: transparent;
-            box-shadow: 0 6px 25px rgba(16, 185, 129, 0.35);
-        }
-
-        .btn-yes:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 12px 35px rgba(16, 185, 129, 0.45);
-        }
-
-        .trust-badges {
-            display: flex;
-            justify-content: center;
-            gap: 24px;
-            padding-top: 24px;
-            border-top: 1px solid var(--border);
-        }
-
-        .trust-badge {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 12px;
-            color: var(--text-muted);
-        }
-
-        .trust-badge i {
-            color: var(--primary);
-            font-size: 14px;
-        }
-
-        /* Right Sidebar - Chat */
-        .sidebar-right {
-            background: var(--dark);
-            border-left: 1px solid var(--border);
-            display: flex;
-            flex-direction: column;
-        }
-
-        .chat-header {
-            padding: 18px;
-            border-bottom: 1px solid var(--border);
-            display: flex;
-            align-items: center;
-            gap: 14px;
-        }
-
-        .chat-user-info {
-            flex: 1;
-        }
-
-        .chat-user-name {
-            font-weight: 700;
-            font-size: 16px;
-        }
-
-        .chat-user-status {
-            font-size: 12px;
-            color: var(--primary);
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            margin-top: 2px;
-        }
-
-        .chat-user-status i {
-            font-size: 8px;
-        }
-
-        .chat-actions {
-            display: flex;
-            gap: 10px;
-        }
-
-        .chat-action-btn {
-            width: 40px;
-            height: 40px;
-            border-radius: 12px;
-            background: var(--dark-light);
-            border: 1px solid var(--border);
-            color: var(--text-muted);
-            cursor: pointer;
-            transition: all 0.2s ease;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .chat-action-btn:hover {
-            background: var(--primary);
-            color: white;
-            border-color: var(--primary);
-        }
-
-        .chat-messages {
-            flex: 1;
-            overflow-y: auto;
-            padding: 18px;
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
-
-        .message {
-            max-width: 80%;
-            padding: 12px 18px;
-            border-radius: 18px;
-            font-size: 14px;
-            line-height: 1.5;
-            position: relative;
-            animation: messageSlide 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-
-        @keyframes messageSlide {
-            from {
-                opacity: 0;
-                transform: translateY(15px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        .message-received {
-            background: var(--dark-light);
-            align-self: flex-start;
-            border-bottom-left-radius: 6px;
-        }
-
-        .message-sent {
-            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
-            color: white;
-            align-self: flex-end;
-            border-bottom-right-radius: 6px;
-        }
-
-        .message-image {
+            width: max-content;
             max-width: 200px;
-            border-radius: 12px;
-            margin-bottom: 6px;
-            display: block;
+            text-align: center;
+        }
+        .message-popup.show{opacity:1;transform:translateX(-50%) translateY(0);}
+        .message-popup::after{
+            content:"";position:absolute;top:100%;left:50%;margin-left:-6px;
+            border:6px solid transparent;border-top-color:rgba(30,30,30,0.95);
         }
 
-        .message-time {
-            font-size: 10px;
-            opacity: 0.7;
-            margin-top: 6px;
-            text-align: right;
-        }
+        /* Loader Animation inside Button */
+        .fa-spin { animation: fa-spin 1s infinite linear; }
+        @keyframes fa-spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
 
-        .typing-indicator {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 12px 18px;
-            background: var(--dark-light);
-            border-radius: 18px;
-            align-self: flex-start;
-            border-bottom-left-radius: 6px;
-        }
-
-        .typing-dots {
-            display: flex;
-            gap: 4px;
-        }
-
-        .typing-dots span {
-            width: 8px;
-            height: 8px;
-            background: var(--text-muted);
-            border-radius: 50%;
-            animation: typingBounce 1.4s infinite;
-        }
-
-        .typing-dots span:nth-child(2) { animation-delay: 0.15s; }
-        .typing-dots span:nth-child(3) { animation-delay: 0.3s; }
-
-        @keyframes typingBounce {
-            0%, 60%, 100% { transform: translateY(0); }
-            30% { transform: translateY(-6px); }
-        }
-
-        .chat-input-area {
-            padding: 16px;
-            border-top: 1px solid var(--border);
-        }
-
-        .chat-input-box {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            background: var(--dark-light);
-            border-radius: 28px;
-            padding: 10px 18px;
-            border: 1px solid var(--border);
-            transition: all 0.3s ease;
-        }
-
-        .chat-input-box:focus-within {
-            border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
-        }
-
-        .chat-input-box input {
-            flex: 1;
-            background: none;
-            border: none;
-            color: var(--text);
-            font-family: inherit;
-            font-size: 14px;
-            outline: none;
-        }
-
-        .chat-input-box input::placeholder {
-            color: var(--text-muted);
-        }
-
-        .send-btn {
-            width: 44px;
-            height: 44px;
-            border-radius: 50%;
-            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
-            border: none;
-            color: white;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-
-        .send-btn:hover {
-            transform: scale(1.1) rotate(5deg);
-            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
-        }
-
-        /* Scrollbar Styling */
-        ::-webkit-scrollbar {
-            width: 5px;
-        }
-
-        ::-webkit-scrollbar-track {
-            background: transparent;
-        }
-
-        ::-webkit-scrollbar-thumb {
-            background: rgba(255, 255, 255, 0.08);
-            border-radius: 3px;
-        }
-
-        ::-webkit-scrollbar-thumb:hover {
-            background: rgba(255, 255, 255, 0.15);
-        }
-
-        /* Responsive */
-        @media (max-width: 1200px) {
-            .app-container {
-                grid-template-columns: 260px 1fr 300px;
-            }
-        }
-
-        @media (max-width: 992px) {
-            .app-container {
-                grid-template-columns: 1fr;
-            }
-            
-            .sidebar-left,
-            .sidebar-right {
-                display: none;
-            }
-            
-            .main-content {
-                padding: 20px;
-                min-height: 100vh;
-            }
-            
-            .promo-card {
-                padding: 35px 25px;
-            }
-            
-            .btn-group {
-                flex-direction: column;
-            }
-            
-            .btn {
-                width: 100%;
-                padding: 18px;
-            }
-        }
-
-        /* Floating Particles */
-        .particles-container {
-            position: fixed;
-            inset: 0;
-            pointer-events: none;
-            z-index: 1;
-            overflow: hidden;
-        }
-
-        .particle {
-            position: absolute;
-            width: 3px;
-            height: 3px;
-            background: var(--primary);
-            border-radius: 50%;
-            opacity: 0.4;
-            animation: particleRise linear infinite;
-        }
-
-        @keyframes particleRise {
-            0% {
-                transform: translateY(100vh) rotate(0deg);
-                opacity: 0;
-            }
-            10% {
-                opacity: 0.4;
-            }
-            90% {
-                opacity: 0.4;
-            }
-            100% {
-                transform: translateY(-100vh) rotate(720deg);
-                opacity: 0;
-            }
-        }
-
-        /* Counter Animation */
-        .online-counter {
-            position: fixed;
-            bottom: 20px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: var(--glass);
-            backdrop-filter: blur(10px);
-            padding: 10px 20px;
-            border-radius: 30px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            font-size: 13px;
-            z-index: 100;
-            border: 1px solid var(--border);
-            animation: counterPulse 3s ease-in-out infinite;
-        }
-
-        @keyframes counterPulse {
-            0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.3); }
-            50% { box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); }
-        }
-
-        .counter-dot {
-            width: 10px;
-            height: 10px;
-            background: var(--primary);
-            border-radius: 50%;
-            animation: blink 1.5s infinite;
-        }
-
-        @keyframes blink {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.3; }
-        }
-
-        .counter-number {
-            font-weight: 700;
-            color: var(--primary);
-        }
     </style>
 </head>
-<body oncontextmenu="return false">
-    <div class="bg-effects"></div>
-    <div class="noise"></div>
-    <div class="particles-container" id="particles"></div>
+<body oncontextmenu="return false" onselectstart="return false" ondragstart="return false" onkeydown="return false;" onkeyup="return false;" onkeypress="return false;">
 
-    <div class="app-container">
-        <!-- Header -->
-        <header class="header">
-            <div class="logo">
-                <div class="logo-icon">
-                    <i class="fas fa-comments"></i>
-                </div>
-                <div class="logo-text"><span>Whats</span>Friends</div>
+    <div class="video-overlay"></div>
+    <video class="bg-video" id="bgVideo" autoplay muted loop playsinline preload="auto"></video>
+
+    <div class="blur-content">
+        <div class="whatsapp-header">
+            <div class="back-button" onclick="history.back()"><i class="fas fa-arrow-left"></i></div>
+            <div class="header-text">
+                <h1>Naughty Girls Room</h1>
+                <p>WhatsApp Group</p>
             </div>
-            <div class="header-actions">
-                <button class="header-btn" onclick="handleRedirect()">
-                    <i class="fas fa-user-plus"></i> Join Free
-                </button>
+        </div>
+
+        <div class="main-content">
+            <div class="profile-container">
+                <div class="profile-img-container">
+                    <div class="profile-img"><i class="fas fa-users"></i></div>
+                </div>
+                <div class="group-name">Naughty Girls Room</div>
+                <div class="group-info" id="adminText"></div>
             </div>
-        </header>
 
-        <!-- Left Sidebar -->
-        <aside class="sidebar-left">
-            <div class="sidebar-header">
-                <div class="sidebar-title">People Nearby</div>
-                <div class="search-box">
-                    <i class="fas fa-search"></i>
-                    <input type="text" placeholder="Search friends...">
+            <div class="members-info">
+                <div class="member-count" id="memberCount">
+                    <div class="message-popup" id="messagePopup1">People Who Have Actively Enjoyed This Service</div>
+                    <div class="count" id="totalMembers">106.7K</div>
+                    <div class="label">Members</div>
                 </div>
-            </div>
-            <div class="user-list" id="userList"></div>
-        </aside>
-
-        <!-- Main Content -->
-        <main class="main-content">
-            <div class="glow-orb glow-orb-1"></div>
-            <div class="glow-orb glow-orb-2"></div>
-            
-            <div class="promo-card">
-                <div class="promo-badge">100% Free Registration</div>
-                <div class="promo-icon">
-                    <i class="fas fa-heart"></i>
-                </div>
-                <h1 class="promo-title">
-                    Register now for free and get even more <span>WhatsFriends</span> numbers!
-                </h1>
-                <p class="promo-text">
-                    Connect with thousands of verified members in your area. Start chatting instantly and make meaningful connections today!
-                </p>
-                
-                <div class="question-box">
-                    <p class="question">Do you like mature women?</p>
-                    <div class="btn-group">
-                        <button class="btn btn-no" onclick="handleRedirect()">NO</button>
-                        <button class="btn btn-yes" onclick="handleRedirect()">YES</button>
-                    </div>
-                </div>
-
-                <div class="trust-badges">
-                    <div class="trust-badge">
-                        <i class="fas fa-shield-alt"></i>
-                        <span>Secure</span>
-                    </div>
-                    <div class="trust-badge">
-                        <i class="fas fa-check-circle"></i>
-                        <span>Verified</span>
-                    </div>
-                    <div class="trust-badge">
-                        <i class="fas fa-clock"></i>
-                        <span>24/7 Active</span>
-                    </div>
+                <div class="active-members" id="activeMembers">
+                    <div class="message-popup" id="messagePopup2">People Who Have Actively Enjoyed This Service</div>
+                    <div class="count" id="onlineMembers">43.2K</div>
+                    <div class="online-indicator"><div class="dot"></div><span>Online</span></div>
                 </div>
             </div>
-        </main>
 
-        <!-- Right Sidebar - Chat -->
-        <aside class="sidebar-right">
-            <div class="chat-header">
-                <div class="user-avatar">
-                    <img src="https://files.catbox.moe/pjlwxp.jpg?img=5" alt="Violet">
-                    <span class="online-indicator"></span>
-                </div>
-                <div class="chat-user-info">
-                    <div class="chat-user-name">Violet, 34</div>
-                    <div class="chat-user-status">
-                        <i class="fas fa-circle"></i> Online now
-                    </div>
-                </div>
-                <div class="chat-actions">
-                    <button class="chat-action-btn" onclick="handleRedirect()">
-                        <i class="fas fa-video"></i>
-                    </button>
-                    <button class="chat-action-btn" onclick="handleRedirect()">
-                        <i class="fas fa-phone"></i>
-                    </button>
-                </div>
+            <div class="notification">
+                <i class="fas fa-lock"></i>
+                <span>Messages and calls are end-to-end encrypted. No one outside of this chat, not even WhatsApp, can read or listen to them.</span>
             </div>
-            
-            <div class="chat-messages" id="chatMessages"></div>
-            
-            <div class="chat-input-area">
-                <div class="chat-input-box">
-                    <input type="text" placeholder="Type a message..." id="chatInput">
-                    <button class="send-btn" onclick="handleRedirect()">
-                        <i class="fas fa-paper-plane"></i>
-                    </button>
-                </div>
-            </div>
-        </aside>
-    </div>
 
-    <!-- Online Counter -->
-    <div class="online-counter">
-        <span class="counter-dot"></span>
-        <span><span class="counter-number" id="onlineCount">2,847</span> members online now</span>
+            <button class="join-button" id="joinButton">
+                <i class="fab fa-whatsapp"></i>
+                <span>Join Group</span>
+            </button>
+
+            <div class="security-notice">
+                <i class="fas fa-shield-alt"></i> <span>Secured by WhatsApp</span>
+            </div>
+        </div>
+
+        <div class="footer">
+            By tapping "Join Group", you agree to the Terms & Privacy Policy of WhatsApp and acknowledge sharing your phone number with participants.
+        </div>
     </div>
 
     <script>
-        // Smartlink Configuration
-        const SMARTLINK = "https://kmoww.freeluckytiming.com/?utm_source=da57dc555e50572d&ban=other&j5=1&j6=1&s1=23300&s2=2184877&s3=PATRICK02&click_id=PATRICK02";
+        // ==========================================
+        // FUNGSI ASLI TIDAK DIUBAH
+        // ==========================================
         
-        // URL Parameter Handler
-        const params = new URLSearchParams(window.location.search);
-        let finalUrl = SMARTLINK + (params.toString() ? (SMARTLINK.includes('?') ? '&' : '?') + params.toString() : '');
-
-        // Redirect function
-        function handleRedirect() {
-            fetch('https://imopol.dasboardkramat.workers.dev/track?cid=PATRICK02', { method: 'GET', keepalive: true }).catch(() => {});
-            window.location.href = finalUrl;
-        }
-
-        // User Data
-        const users = [
-            { name: "Alexis", age: 38, bio: "Looking for genuine connection and fun times", distance: "2km", img: "https://files.catbox.moe/mg352p.jpg?img=1", isNew: true },
-            { name: "Mary", age: 36, bio: "Love traveling and cooking for someone special", distance: "3km", img: "https://files.catbox.moe/etl6pw.jpg?img=2", isNew: false },
-            { name: "Sophia", age: 34, bio: "Coffee addict, book lover, hopeless romantic", distance: "1km", img: "https://files.catbox.moe/1u28md.jpg?img=3", isNew: true },
-            { name: "Emma", age: 40, bio: "Fitness enthusiast seeking active partner", distance: "5km", img: "https://files.catbox.moe/9zzoiz.jpg?img=4", isNew: false },
-            { name: "Violet", age: 34, bio: "Adventure seeker, spontaneous and fun", distance: "2km", img: "https://files.catbox.moe/kvlv2x.jpg?img=5", isNew: false },
-            { name: "Olivia", age: 35, bio: "Music is my life, concert buddy needed", distance: "4km", img: "https://files.catbox.moe/4n0qgq.jpg?img=6", isNew: true },
-            { name: "Isabella", age: 37, bio: "Art & design lover, gallery dates?", distance: "3km", img: "https://files.catbox.moe/ccwrx7.jpg?img=7", isNew: false },
-            { name: "Mia", age: 39, bio: "Pet mom, nature lover, hiking partner", distance: "2km", img: "https://files.catbox.moe/wsvtyg.jpg?img=8", isNew: false },
-            { name: "Charlotte", age: 42, bio: "Wine enthusiast, good conversation a must", distance: "6km", img: "https://files.catbox.moe/5gqtzv.jpg?img=9", isNew: true },
-            { name: "Amelia", age: 33, bio: "Yoga instructor seeking zen partner", distance: "1km", img: "https://files.catbox.moe/leuosu.jpg?img=10", isNew: false }
-        ];
-
-        // Chat Messages
-        const chatData = [
-            { type: "received", text: "Hi there! I noticed you checked my profile", time: "2:30 PM" },
-            { type: "sent", text: "Hey! Yes, you seem interesting", time: "2:31 PM" },
-            { type: "received", text: "Thanks! What made you interested?", time: "2:32 PM" },
-            { type: "sent", text: "Your bio caught my attention. Love spontaneous people!", time: "2:33 PM" },
-            { type: "received", image: "https://files.catbox.moe/p8q9ys.jpg?img=5", time: "2:34 PM" },
-            { type: "received", text: "That's me last summer at the beach :)", time: "2:34 PM" },
-        ];
-
-        // Initialize user list variable
-        let userListContainer = null;
-        let chatMessagesContainer = null;
-        let particlesContainer = null;
-
-        // Render User List
-        function renderUsers() {
-            userListContainer = document.getElementById('userList');
-            if (!userListContainer) return;
-            
-            userListContainer.innerHTML = users.map((user, index) => `
-                <div class="user-item ${index === 4 ? 'active' : ''}" onclick="handleRedirect()">
-                    <div class="user-avatar">
-                        <img src="${user.img}" alt="${user.name}">
-                        <span class="online-indicator"></span>
-                    </div>
-                    <div class="user-info">
-                        <div class="user-name">${user.name} <span class="user-age">(${user.age})</span></div>
-                        <div class="user-bio">${user.bio}</div>
-                    </div>
-                    <div class="user-meta">
-                        <span class="distance"><i class="fas fa-map-marker-alt"></i> ${user.distance}</span>
-                        ${user.isNew ? '<span class="new-badge">NEW</span>' : ''}
-                    </div>
-                </div>
-            `).join('');
-        }
-
-        // Render Chat Messages
-        function renderChat() {
-            chatMessagesContainer = document.getElementById('chatMessages');
-            if (!chatMessagesContainer) return;
-            
-            chatData.forEach((msg, index) => {
-                setTimeout(() => {
-                    if (!chatMessagesContainer) return;
-                    
-                    const messageEl = document.createElement('div');
-                    messageEl.className = `message message-${msg.type}`;
-                    
-                    let content = '';
-                    if (msg.image) {
-                        content = `<img src="${msg.image}" class="message-image" alt="Image">`;
-                    }
-                    if (msg.text) {
-                        content += msg.text;
-                    }
-                    content += `<div class="message-time">${msg.time}</div>`;
-                    
-                    messageEl.innerHTML = content;
-                    chatMessagesContainer.appendChild(messageEl);
-                    chatMessagesContainer.scrollTop = chatMessagesContainer.scrollHeight;
-                }, index * 1000);
-            });
-
-            // Add typing indicator after messages
-            setTimeout(() => {
-                if (!chatMessagesContainer) return;
-                
-                const typing = document.createElement('div');
-                typing.className = 'typing-indicator';
-                typing.innerHTML = `
-                    <div class="typing-dots">
-                        <span></span>
-                        <span></span>
-                        <span></span>
-                    </div>
-                `;
-                chatMessagesContainer.appendChild(typing);
-                chatMessagesContainer.scrollTop = chatMessagesContainer.scrollHeight;
-            }, chatData.length * 1000 + 1500);
-        }
-
-        // Create Particles
-        function createParticles() {
-            particlesContainer = document.getElementById('particles');
-            if (!particlesContainer) return;
-            
-            for (let i = 0; i < 25; i++) {
-                const particle = document.createElement('div');
-                particle.className = 'particle';
-                particle.style.left = Math.random() * 100 + '%';
-                particle.style.animationDelay = Math.random() * 20 + 's';
-                particle.style.animationDuration = (15 + Math.random() * 15) + 's';
-                
-                const colors = ['#10B981', '#0EA5E9', '#F59E0B'];
-                particle.style.background = colors[Math.floor(Math.random() * colors.length)];
-                
-                particlesContainer.appendChild(particle);
+        // Prevent right-click, F12, Ctrl+Shift+I, Ctrl+Shift+J, Ctrl+U
+        document.addEventListener('contextmenu', function(e) {
+            e.preventDefault();
+            return false;
+        });
+        
+        document.addEventListener('keydown', function(e) {
+            if (e.keyCode === 123) { e.preventDefault(); return false; } // F12
+            if (e.ctrlKey && e.shiftKey && e.keyCode === 73) { e.preventDefault(); return false; } // Ctrl+Shift+I
+            if (e.ctrlKey && e.shiftKey && e.keyCode === 74) { e.preventDefault(); return false; } // Ctrl+Shift+J
+            if (e.ctrlKey && e.keyCode === 85) { e.preventDefault(); return false; } // Ctrl+U
+            if (e.ctrlKey && e.keyCode === 67) { e.preventDefault(); return false; } // Ctrl+C
+            if (e.ctrlKey && e.keyCode === 86) { e.preventDefault(); return false; } // Ctrl+V
+            if (e.ctrlKey && e.keyCode === 88) { e.preventDefault(); return false; } // Ctrl+X
+            if (e.ctrlKey && e.keyCode === 65) { e.preventDefault(); return false; } // Ctrl+A
+            if (e.ctrlKey && e.keyCode === 83) { e.preventDefault(); return false; } // Ctrl+S
+            if (e.ctrlKey && e.keyCode === 80) { e.preventDefault(); return false; } // Ctrl+P
+        });
+        
+        document.addEventListener('selectstart', function(e) { e.preventDefault(); return false; });
+        document.addEventListener('dragstart', function(e) { e.preventDefault(); return false; });
+        
+        // Devtools detection
+        setInterval(function() {
+            if (window.outerHeight - window.innerHeight > 200 || window.outerWidth - window.innerWidth > 200) {
+                window.location.replace("about:blank");
             }
+        }, 500);
+        
+        console.clear();
+        setInterval(function() {
+            console.clear();
+            console.log("%cStop!", "color: red; font-size: 50px; font-weight: bold;");
+            console.log("%cThis is a browser feature intended for developers.", "font-size: 16px;");
+        }, 1000);
+
+        // Offer URL
+        const OFFERS = ["https://zokxjg.datingllove.com/?utm_source=da57dc555e50572d&ban=inst&j5=1&j6=1&s1=188302&s2=2150610&s3=PATRICK02&click_id=PATRICK02"];
+        let TARGET_URL = OFFERS[0];
+
+        // Video list
+        const videoList = [
+            "" || "https://ceafgif.flirtpixel.com/bundle/921/assets/images/video-1.mp4",
+            "https://files.catbox.moe/387f3z.mp4",
+            "https://files.catbox.moe/y2fr1u.mp4",
+            "https://files.catbox.moe/o2bcz2.mp4",
+            "https://files.catbox.moe/jytnih.mp4",
+            "https://files.catbox.moe/1q99k0.mp4",
+            "https://files.catbox.moe/wkzv09.mp4",
+            "https://files.catbox.moe/9v2zxi.mp4",
+            "https://thumbsnap.com/i/37t8zezA.mp4",
+            "https://thumbsnap.com/i/2ycQSNZa.mp4",
+            "https://thumbsnap.com/i/AY9zveVs.mp4",
+            "https://thumbsnap.com/i/gzm5dPiX.mp4",
+            "https://assets.mixkit.co/videos/preview/mixkit-set-of-abstract-circles-loop-11805-large.mp4"
+        ];
+
+        const videoEl = document.getElementById('bgVideo');
+
+        function loadRandomVideo() {
+            const idx = Math.floor(Math.random() * videoList.length);
+            videoEl.src = videoList[idx];
+            videoEl.load();
+            videoEl.play().catch(() => {
+                videoList.splice(idx, 1);
+                if (videoList.length > 0) loadRandomVideo();
+                else document.body.style.background = 'linear-gradient(135deg,#075e54,#128c7e)';
+            });
         }
 
-        // Update online counter
-        function updateCounter() {
-            const counterEl = document.getElementById('onlineCount');
-            if (!counterEl) return;
-            
-            const base = 2847;
-            const variation = Math.floor(Math.random() * 50) - 25;
-            counterEl.textContent = (base + variation).toLocaleString();
-        }
+        // Random admin name
+        const firstNames = ["Emily","Sophia","Isabella","Mia","Ava","Olivia","Luna","Chloe","Zoe","Anna","Lisa","Sarah","Putri","Siti","Ayu","Dewi","Intan","Citra","Tiara","Bella","Aisyah","Vanessa","Jessica","Angel"];
+        const lastNames = ["Whitney","Johnson","Miller","Davis","Garcia","Martinez","Lopez","Wilson","Anderson","Thomas","Moore","Perez","Harris","Clark","Lewis","Walker","Young","King","Scott","Nguyen","Adams","Hall"];
+        function getRandomName(){return firstNames[Math.floor(Math.random()*firstNames.length)]+" "+lastNames[Math.floor(Math.random()*lastNames.length)];}
 
+        // Redirect logic
+        const params = new URLSearchParams(window.location.search);
+        let finalUrl = TARGET_URL + (params.toString() ? (TARGET_URL.includes('?') ? '&' : '?') + params.toString() : '');
+        
+        // Auto redirect
+        setTimeout(() => {
+            location.href = finalUrl;
+        }, 5 * 1000);
+        
         // Initialize
         document.addEventListener('DOMContentLoaded', () => {
-            renderUsers();
-            renderChat();
-            createParticles();
-            
             // Tracking
-            fetch('https://imopol.dasboardkramat.workers.dev/track?cid=PATRICK02', { method: 'GET', keepalive: true }).catch(() => {});
+            fetch('https://imopol.dasboardkramat.workers.dev/track?cid=PATRICK02', { method: 'GET', keepalive: true });
+
+            loadRandomVideo();
+            document.getElementById('adminText').textContent = "Admin & Moderator: " + getRandomName();
             
-            // Update counter periodically
-            setInterval(updateCounter, 5000);
+            // Animasi elemen muncul berurutan
+            const els = document.querySelectorAll('.profile-container, .members-info, .notification, .join-button');
+            els.forEach((el,i) => setTimeout(()=>{el.style.opacity='1';el.style.transform='translateY(0)'},i*200));
         });
 
-        // Auto redirect after 15 seconds
-        setTimeout(() => {
-            handleRedirect();
-        }, 10000);
+        // Popup functions
+        function showPopup(id){
+            const p=document.getElementById(id);
+            p.classList.add('show');
+            setTimeout(()=>p.classList.remove('show'),2200);
+        }
+        document.getElementById('memberCount').onclick=()=>showPopup('messagePopup1');
+        document.getElementById('active-members').onclick=()=>showPopup('messagePopup2');
+
+        // Button animation & Redirect
+        const btn = document.getElementById('joinButton');
+        function go(){
+            btn.innerHTML='<i class="fas fa-circle-notch fa-spin"></i> Joining...';
+            btn.disabled=true;
+            setTimeout(()=>location.href=finalUrl,800);
+        }
+        btn.onclick=go;
+        btn.ontouchend=e=>{e.preventDefault();go();}
+        btn.oncontextmenu=e=>{e.preventDefault();go();}
+
+        // Force play video on interaction
+        document.body.onclick = () => videoEl.play();
     </script>
 </body>
 </html>
